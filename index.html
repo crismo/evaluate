@@ -1,0 +1,1935 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thesis Rubric Evaluator</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" />
+    <style>
+        :root {
+            --bg: #f5f5f5;
+            --paper: #ffffff;
+            --ink: #111111;
+            --muted: #555555;
+            --accent: #0f0f0f;
+            --line: #cfcfcf;
+            --excellent: #1f7a1f;
+            --good: #2a5db0;
+            --satisfactory: #8a6500;
+            --needs: #8f2d2d;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Avenir Next", "Segoe UI", sans-serif;
+            color: var(--ink);
+            background: var(--bg);
+            line-height: 1.45;
+        }
+
+        .page {
+            max-width: 1160px;
+            margin: 28px auto;
+            padding: 0 20px 28px;
+        }
+
+        .hero {
+            position: relative;
+            background: var(--paper);
+            border: 1px solid var(--line);
+            padding: 22px 24px;
+            margin-bottom: 16px;
+        }
+
+        .settings-btn {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            border: none;
+            background: transparent;
+        }
+
+        .settings-btn:hover {
+            border: none;
+        }
+
+        .settings-panel {
+            margin-top: 12px;
+            border: 1px solid var(--line);
+            background: #fbfbfb;
+            padding: 12px;
+            display: grid;
+            gap: 10px;
+        }
+
+        .settings-panel[hidden] {
+            display: none;
+        }
+
+        .settings-title {
+            margin: 0;
+            font-size: 0.98rem;
+        }
+
+        .settings-help {
+            margin: 0;
+            color: var(--muted);
+            font-size: 0.84rem;
+        }
+
+        .settings-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(200px, 1fr));
+            gap: 10px;
+        }
+
+        .settings-field label {
+            display: block;
+            margin-bottom: 4px;
+            font-size: 0.82rem;
+            color: var(--muted);
+        }
+
+        .settings-input {
+            width: 100%;
+            min-height: 170px;
+            border: 1px solid var(--line);
+            padding: 8px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 0.83rem;
+            background: #fff;
+            color: var(--ink);
+            resize: vertical;
+        }
+
+        .settings-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .settings-status {
+            margin: 0;
+            min-height: 1.2em;
+            font-size: 0.82rem;
+        }
+
+        .settings-status.error {
+            color: #8f2d2d;
+        }
+
+        .settings-status.success {
+            color: #1f7a1f;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(1.45rem, 2.2vw, 2rem);
+            letter-spacing: 0.02em;
+        }
+
+        .assessment-name {
+            padding: 2px 4px;
+            border: 1px solid transparent;
+            border-radius: 4px;
+            cursor: text;
+        }
+
+        .assessment-name:focus {
+            outline: none;
+            border-color: var(--line);
+            background: #fff;
+        }
+
+        .title-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .slug-link {
+            color: var(--ink);
+            text-decoration: none;
+            line-height: 1;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .slug-link:hover {
+            text-decoration: underline;
+        }
+
+        .slug-link .material-symbols-outlined {
+            font-size: 1.25rem;
+        }
+
+        .subtitle {
+            margin: 8px 0 0;
+            color: var(--muted);
+        }
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(120px, 1fr));
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .metric {
+            background: var(--paper);
+            border: 1px solid var(--line);
+            padding: 10px 12px;
+        }
+
+        .adjustment-metric {
+            background: #eaf4ff;
+        }
+
+        .metric-label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.82rem;
+            color: var(--muted);
+            margin-bottom: 5px;
+        }
+
+        .info-tip {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            cursor: help;
+            color: var(--muted);
+        }
+
+        .info-tip .material-symbols-outlined {
+            font-size: 0.95rem;
+        }
+
+        .tip-text {
+            position: absolute;
+            left: 0;
+            top: calc(100% + 6px);
+            width: 230px;
+            padding: 7px 8px;
+            border: 1px solid var(--line);
+            background: #fff;
+            color: var(--ink);
+            font-size: 0.78rem;
+            line-height: 1.35;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            z-index: 20;
+        }
+
+        .info-tip:hover .tip-text,
+        .info-tip:focus-within .tip-text {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .metric-value {
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+
+        .adjustment-editable {
+            padding: 6px 8px;
+            min-height: 1.2em;
+            cursor: text;
+            outline: none;
+            background: transparent;
+        }
+
+        .adjustment-editable:focus {
+            border-color: var(--accent);
+        }
+
+        .controls {
+            margin-top: 14px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .view-toggle-group {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .icon-btn {
+            width: 34px;
+            height: 34px;
+            padding: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .icon-btn .material-symbols-outlined {
+            font-size: 1.12rem;
+        }
+
+        .view-btn.active {
+            background: var(--ink);
+            color: #fff;
+            border-color: var(--ink);
+        }
+
+        .carousel-nav {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin: 4px 0 8px;
+            justify-content: center;
+            width: 100%;
+        }
+
+        .carousel-dots {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            min-height: 12px;
+        }
+
+        .carousel-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #c8c8c8;
+        }
+
+        .carousel-dot.active {
+            background: #222;
+        }
+
+        .carousel-stage {
+            position: relative;
+        }
+
+        .carousel-chevron {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 34px;
+            height: 34px;
+            padding: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 5;
+        }
+
+        .carousel-chevron-left {
+            left: -42px;
+        }
+
+        .carousel-chevron-right {
+            right: -42px;
+        }
+
+        .carousel-chevron .material-symbols-outlined {
+            font-size: 1.2rem;
+        }
+
+        .carousel-chevron[hidden] {
+            display: none !important;
+        }
+
+        button {
+            border: 1px solid var(--line);
+            background: white;
+            color: var(--ink);
+            padding: 8px 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        button:hover {
+            border-color: #b9b2a8;
+        }
+
+        .rubric-list {
+            display: grid;
+            gap: 12px;
+        }
+
+        .criterion {
+            background: var(--paper);
+            border: 1px solid var(--line);
+        }
+
+        .criterion summary {
+            list-style: none;
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 14px;
+            padding: 12px 14px;
+            cursor: pointer;
+        }
+
+        .criterion summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .criterion-head {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 14px;
+        }
+
+        .criterion h2 {
+            margin: 0;
+            font-size: 1.02rem;
+        }
+
+        .weight {
+            color: var(--muted);
+            font-size: 0.9rem;
+            white-space: nowrap;
+        }
+
+        .criterion-toggle {
+            color: var(--muted);
+            font-size: 0.9rem;
+            min-width: 26px;
+            text-align: right;
+            font-weight: 700;
+        }
+
+        .criterion[open] .criterion-toggle::before {
+            content: "−";
+        }
+
+        .criterion:not([open]) .criterion-toggle::before {
+            content: "+";
+        }
+
+        .options {
+            display: grid;
+            gap: 8px;
+            border-top: 1px solid var(--line);
+            padding: 12px 14px 14px;
+        }
+
+        .option {
+            border: 1px solid #d8d1c6;
+            padding: 10px 11px;
+            background: white;
+            cursor: pointer;
+            transition: border-color 0.15s ease, background-color 0.15s ease;
+        }
+
+        .option:hover {
+            border-color: #a6ada0;
+        }
+
+        .option input {
+            display: none;
+        }
+
+        .option-title {
+            display: inline-block;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .option p {
+            margin: 0;
+            color: #302c27;
+            font-size: 0.94rem;
+        }
+
+        .option.selected {
+            border-width: 2px;
+            background: #fafefc;
+        }
+
+        .option[data-level="4"].selected {
+            border-color: var(--excellent);
+            background: #eff8ef;
+        }
+
+        .option[data-level="3"].selected {
+            border-color: var(--good);
+            background: #eef4ff;
+        }
+
+        .option[data-level="2"].selected {
+            border-color: var(--satisfactory);
+            background: #fff9e8;
+        }
+
+        .option[data-level="1"].selected {
+            border-color: var(--needs);
+            background: #fff1f1;
+        }
+
+        .criterion-comment {
+            margin-top: 10px;
+        }
+
+        .criterion-comment label {
+            display: block;
+            font-size: 0.82rem;
+            color: var(--muted);
+            margin-bottom: 4px;
+        }
+
+        .comment-input {
+            width: 100%;
+            min-height: 72px;
+            border: 1px solid var(--line);
+            padding: 8px;
+            font: inherit;
+            color: var(--ink);
+            background: #fff;
+            resize: vertical;
+        }
+
+        .report {
+            display: none;
+            margin-top: 18px;
+            background: var(--paper);
+            border: 1px solid var(--line);
+            padding: 16px;
+        }
+
+        .app-footer {
+            margin-top: 14px;
+            padding: 4px 0;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px 14px;
+            align-items: center;
+        }
+
+        .footer-item {
+            padding: 0;
+        }
+
+        .footer-label {
+            display: inline;
+            color: var(--muted);
+            font-size: 0.82rem;
+            margin-right: 4px;
+        }
+
+        .footer-label::after {
+            content: ":";
+            margin-left: 2px;
+        }
+
+        .footer-value {
+            font-size: 0.82rem;
+            font-weight: 700;
+            line-height: 1.35;
+            word-break: break-word;
+        }
+
+        .footer-value a {
+            color: inherit;
+            text-decoration: underline;
+        }
+
+        .report h3 {
+            margin: 0 0 10px;
+        }
+
+        .report-meta {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(160px, 1fr));
+            gap: 8px;
+            margin: 0 0 12px;
+        }
+
+        .report-meta-item {
+            border: 1px solid var(--line);
+            padding: 8px;
+            background: #fff;
+        }
+
+        .report-meta-label {
+            display: block;
+            color: var(--muted);
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.02em;
+            margin-bottom: 2px;
+        }
+
+        .report-meta-value {
+            font-weight: 700;
+            font-size: 0.95rem;
+            word-break: break-word;
+        }
+
+        .report-list {
+            display: grid;
+            gap: 10px;
+        }
+
+        .report-item {
+            border: 1px solid var(--line);
+            padding: 10px;
+            background: #fff;
+        }
+
+        .report-item h4 {
+            margin: 0 0 8px;
+            font-size: 0.98rem;
+        }
+
+        .report-item-row {
+            margin: 0 0 6px;
+            font-size: 0.9rem;
+            white-space: pre-wrap;
+        }
+
+        .report-item-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .report-item-label {
+            color: var(--muted);
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.02em;
+            margin-right: 5px;
+        }
+
+        .grading-schedule {
+            margin-top: 14px;
+            border-top: 1px solid var(--line);
+            padding-top: 10px;
+        }
+
+        .grading-schedule h4 {
+            margin: 0 0 6px;
+            font-size: 0.94rem;
+        }
+
+        .grading-schedule ul {
+            margin: 0;
+            padding-left: 18px;
+            font-size: 0.88rem;
+        }
+
+        .footer-note {
+            color: var(--muted);
+            margin-top: 10px;
+            font-size: 0.86rem;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(17, 17, 17, 0.52);
+            display: grid;
+            place-items: center;
+            padding: 20px;
+            z-index: 1000;
+        }
+
+        .modal-overlay[hidden] {
+            display: none;
+        }
+
+        .modal {
+            width: min(680px, 100%);
+            max-height: 80vh;
+            overflow: auto;
+            background: var(--paper);
+            border: 1px solid var(--line);
+            padding: 14px;
+        }
+
+        .modal-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .modal-title {
+            margin: 0;
+            font-size: 1rem;
+        }
+
+        .assessment-list {
+            margin: 0;
+            padding: 0;
+            list-style: none;
+            display: grid;
+            gap: 8px;
+        }
+
+        .assessment-item {
+            border: 1px solid var(--line);
+            padding: 9px 10px;
+            background: #fff;
+        }
+
+        .assessment-item-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .assessment-link {
+            color: var(--ink);
+            text-decoration: underline;
+            font-weight: 700;
+        }
+
+        .assessment-delete-btn {
+            width: 30px;
+            height: 30px;
+            padding: 0;
+            border: none;
+            color: #8f2d2d;
+            background: transparent;
+            flex: 0 0 auto;
+        }
+
+        .assessment-delete-btn:hover {
+            border: none;
+            background: #fff3f3;
+        }
+
+        .assessment-delete-btn .material-symbols-outlined {
+            font-size: 1.05rem;
+        }
+
+        .assessment-meta {
+            margin: 2px 0 0;
+            font-size: 0.82rem;
+            color: var(--muted);
+        }
+
+        .assessment-empty {
+            margin: 0;
+            font-size: 0.9rem;
+            color: var(--muted);
+        }
+
+        @media (max-width: 760px) {
+            .summary {
+                grid-template-columns: repeat(2, minmax(120px, 1fr));
+            }
+
+            .settings-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .report-meta {
+                grid-template-columns: repeat(2, minmax(140px, 1fr));
+            }
+
+            .title-row {
+                align-items: baseline;
+            }
+
+            .carousel-chevron {
+                position: static;
+                transform: none;
+            }
+
+            .carousel-stage {
+                display: grid;
+                gap: 8px;
+            }
+        }
+
+        @media print {
+            body {
+                background: #fff;
+                font-size: 11pt;
+            }
+
+            .page {
+                max-width: none;
+                margin: 0;
+                padding: 0;
+            }
+
+            .report {
+                display: block;
+                border: 1px solid #000;
+                background: #fff;
+                box-shadow: none;
+            }
+
+            .hero,
+            .carousel-nav,
+            .carousel-stage,
+            .app-footer,
+            .carousel-chevron,
+            .subtitle,
+            .info-tip,
+            .modal-overlay {
+                display: none;
+            }
+
+            .report {
+                margin-top: 0;
+            }
+
+            .report-meta-item,
+            .report-item,
+            .grading-schedule {
+                border-color: #000;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main class="page">
+        <section class="hero">
+            <button id="settingsBtn" class="icon-btn settings-btn" type="button" aria-label="Assessment settings" title="Assessment settings">
+                <span class="material-symbols-outlined" aria-hidden="true">settings</span>
+            </button>
+            <div class="title-row">
+                <h1 id="assessmentName" class="assessment-name" contenteditable="true" role="textbox" aria-label="Assessment name" spellcheck="false">Assessment Rubric</h1>
+                <a id="assessmentSlugLink" class="slug-link" href="#" aria-label="Assessment permalink" title="Assessment permalink">
+                    <span class="material-symbols-outlined" aria-hidden="true">link</span>
+                </a>
+            </div>
+            <p class="subtitle">Select the performance description that best fits each criterion. The grade updates automatically.</p>
+            <div class="summary">
+                <div class="metric">
+                    <span class="metric-label">Weighted Score
+                        <span class="info-tip" tabindex="0">
+                            <span class="material-symbols-outlined" aria-hidden="true">info</span>
+                            <span class="tip-text" role="tooltip">The rubric-only score before adjustment points are added or subtracted.</span>
+                        </span>
+                    </span>
+                    <span class="metric-value" id="weightedScore">0.0 / 100</span>
+                </div>
+                <div class="metric adjustment-metric">
+                    <span class="metric-label">Adjustment Points
+                        <span class="info-tip" tabindex="0">
+                            <span class="material-symbols-outlined" aria-hidden="true">info</span>
+                            <span class="tip-text" role="tooltip">Manual points an assessor can add or deduct beyond rubric criteria.</span>
+                        </span>
+                    </span>
+                    <div id="adjustmentPoints" class="metric-value adjustment-editable" contenteditable="true" role="textbox" aria-label="Adjustment points to add or subtract">0.0</div>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Overall Percent
+                        <span class="info-tip" tabindex="0">
+                            <span class="material-symbols-outlined" aria-hidden="true">info</span>
+                            <span class="tip-text" role="tooltip">Final percentage after combining weighted rubric score and adjustment points.</span>
+                        </span>
+                    </span>
+                    <span class="metric-value" id="percentScore">0.0%</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Current Letter
+                        <span class="info-tip" tabindex="0">
+                            <span class="material-symbols-outlined" aria-hidden="true">info</span>
+                            <span id="letterTooltipText" class="tip-text" role="tooltip">Letter grade mapped from overall percentage.</span>
+                        </span>
+                    </span>
+                    <span class="metric-value" id="letterScore">N/A</span>
+                </div>
+            </div>
+            <div class="controls">
+                <button id="resetBtn" class="icon-btn" type="button" aria-label="Reset all" title="Reset all">
+                    <span class="material-symbols-outlined" aria-hidden="true">restart_alt</span>
+                </button>
+                <button id="newBtn" class="icon-btn" type="button" aria-label="New assessment" title="New assessment">
+                    <span class="material-symbols-outlined" aria-hidden="true">note_add</span>
+                </button>
+                <button id="printBtn" class="print-btn icon-btn" type="button" aria-label="Print report" title="Print report">
+                    <span class="material-symbols-outlined" aria-hidden="true">print</span>
+                </button>
+                <div class="view-toggle-group" aria-label="Criterion View Controls">
+                    <button id="viewListBtn" class="view-btn icon-btn active" type="button" aria-label="List view" title="List view">
+                        <span class="material-symbols-outlined" aria-hidden="true">view_list</span>
+                    </button>
+                    <button id="viewCarouselBtn" class="view-btn icon-btn" type="button" aria-label="Carousel view" title="Carousel view">
+                        <span class="material-symbols-outlined" aria-hidden="true">view_carousel</span>
+                    </button>
+                </div>
+            </div>
+            <section id="settingsPanel" class="settings-panel" hidden aria-label="Assessment settings">
+                <h3 class="settings-title">Assessment Configuration</h3>
+                <p class="settings-help">Edits here are saved for this assessment only.</p>
+                <div class="settings-grid">
+                    <div class="settings-field">
+                        <label for="rubricJsonInput">Rubric JSON</label>
+                        <textarea id="rubricJsonInput" class="settings-input" spellcheck="false"></textarea>
+                    </div>
+                    <div class="settings-field">
+                        <label for="gradingJsonInput">Grading Schedule JSON</label>
+                        <textarea id="gradingJsonInput" class="settings-input" spellcheck="false"></textarea>
+                    </div>
+                </div>
+                <div class="settings-actions">
+                    <button id="applySettingsBtn" type="button">Apply</button>
+                    <button id="reloadDefaultsBtn" type="button">Load Defaults</button>
+                    <button id="closeSettingsBtn" type="button">Close</button>
+                </div>
+                <p id="settingsStatus" class="settings-status" aria-live="polite"></p>
+            </section>
+        </section>
+
+        <div id="carouselNav" class="carousel-nav" hidden>
+            <div id="carouselDots" class="carousel-dots" aria-label="Carousel position"></div>
+        </div>
+
+        <div class="carousel-stage">
+            <button id="carouselPrevChevron" class="carousel-chevron carousel-chevron-left" type="button" hidden aria-label="Previous criterion">
+                <span class="material-symbols-outlined" aria-hidden="true">chevron_left</span>
+            </button>
+            <section id="rubricContainer" class="rubric-list" aria-label="Rubric Criteria"></section>
+            <button id="carouselNextChevron" class="carousel-chevron carousel-chevron-right" type="button" hidden aria-label="Next criterion">
+                <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
+            </button>
+        </div>
+
+        <section class="app-footer" aria-label="Assessment Snapshot">
+            <div class="footer-item">
+                <span class="footer-label">Assessment</span>
+                <span class="footer-value"><a id="footerSlugUrl" href="#">-</a></span>
+            </div>
+            <div class="footer-item">
+                <span class="footer-label">Progress</span>
+                <span id="footerProgress" class="footer-value">0/0</span>
+            </div>
+            <div class="footer-item">
+                <span class="footer-label">Overall</span>
+                <span id="footerOverall" class="footer-value">0.0%</span>
+            </div>
+            <div class="footer-item">
+                <span class="footer-label">Grade</span>
+                <span id="footerLetter" class="footer-value">F</span>
+            </div>
+        </section>
+
+        <section class="report">
+            <h3>Assessment Report</h3>
+            <div class="report-meta" aria-label="Report Summary">
+                <div class="report-meta-item">
+                    <span class="report-meta-label">Assessment Slug</span>
+                    <span id="reportSlug" class="report-meta-value">-</span>
+                </div>
+                <div class="report-meta-item">
+                    <span class="report-meta-label">Generated</span>
+                    <span id="reportGenerated" class="report-meta-value">-</span>
+                </div>
+                <div class="report-meta-item">
+                    <span class="report-meta-label">Rubric Score</span>
+                    <span id="reportWeighted" class="report-meta-value">-</span>
+                </div>
+                <div class="report-meta-item">
+                    <span class="report-meta-label">Adjustment</span>
+                    <span id="reportAdjustment" class="report-meta-value">-</span>
+                </div>
+                <div class="report-meta-item">
+                    <span class="report-meta-label">Overall</span>
+                    <span id="reportOverall" class="report-meta-value">-</span>
+                </div>
+                <div class="report-meta-item">
+                    <span class="report-meta-label">Letter Grade</span>
+                    <span id="reportLetter" class="report-meta-value">-</span>
+                </div>
+            </div>
+            <div id="reportBody" class="report-list" aria-label="Criterion Report"></div>
+            <section class="grading-schedule" aria-label="Grading Schedule">
+                <h4>Grading Schedule (Background)</h4>
+                <ul id="gradingScheduleList"></ul>
+            </section>
+            <p class="footer-note">Each criterion uses its own configured level range. Selected levels are normalized per criterion and weighted to a 100-point maximum.</p>
+        </section>
+    </main>
+
+    <div id="assessmentsModal" class="modal-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="assessmentsModalTitle">
+        <section class="modal">
+            <div class="modal-head">
+                <h3 id="assessmentsModalTitle" class="modal-title">Saved Assessments</h3>
+                <button id="closeAssessmentsModalBtn" class="icon-btn" type="button" aria-label="Close saved assessments" title="Close">
+                    <span class="material-symbols-outlined" aria-hidden="true">close</span>
+                </button>
+            </div>
+            <ul id="assessmentsList" class="assessment-list" aria-label="Assessments in local storage"></ul>
+            <p id="assessmentsEmpty" class="assessment-empty" hidden>No saved assessments found.</p>
+        </section>
+    </div>
+
+    <script>
+        let rubric = [];
+        let gradingSchedule = [];
+
+        let levelTitles = {};
+
+        const selections = {};
+        const comments = {};
+        let currentAssessmentSlug = "";
+
+        const rubricContainer = document.getElementById("rubricContainer");
+        const reportBody = document.getElementById("reportBody");
+        const assessmentNameEl = document.getElementById("assessmentName");
+        const assessmentSlugLinkEl = document.getElementById("assessmentSlugLink");
+        const weightedScoreEl = document.getElementById("weightedScore");
+        const adjustmentPointsEl = document.getElementById("adjustmentPoints");
+        const percentScoreEl = document.getElementById("percentScore");
+        const letterScoreEl = document.getElementById("letterScore");
+        const letterTooltipTextEl = document.getElementById("letterTooltipText");
+        const reportSlugEl = document.getElementById("reportSlug");
+        const reportGeneratedEl = document.getElementById("reportGenerated");
+        const reportWeightedEl = document.getElementById("reportWeighted");
+        const reportAdjustmentEl = document.getElementById("reportAdjustment");
+        const reportOverallEl = document.getElementById("reportOverall");
+        const reportLetterEl = document.getElementById("reportLetter");
+        const footerSlugUrlEl = document.getElementById("footerSlugUrl");
+        const footerProgressEl = document.getElementById("footerProgress");
+        const footerOverallEl = document.getElementById("footerOverall");
+        const footerLetterEl = document.getElementById("footerLetter");
+        const gradingScheduleListEl = document.getElementById("gradingScheduleList");
+        const viewListBtn = document.getElementById("viewListBtn");
+        const viewCarouselBtn = document.getElementById("viewCarouselBtn");
+        const carouselNavEl = document.getElementById("carouselNav");
+        const carouselDotsEl = document.getElementById("carouselDots");
+        const carouselPrevChevronBtn = document.getElementById("carouselPrevChevron");
+        const carouselNextChevronBtn = document.getElementById("carouselNextChevron");
+        const settingsBtn = document.getElementById("settingsBtn");
+        const settingsPanel = document.getElementById("settingsPanel");
+        const rubricJsonInputEl = document.getElementById("rubricJsonInput");
+        const gradingJsonInputEl = document.getElementById("gradingJsonInput");
+        const applySettingsBtn = document.getElementById("applySettingsBtn");
+        const reloadDefaultsBtn = document.getElementById("reloadDefaultsBtn");
+        const closeSettingsBtn = document.getElementById("closeSettingsBtn");
+        const settingsStatusEl = document.getElementById("settingsStatus");
+        const assessmentsModalEl = document.getElementById("assessmentsModal");
+        const assessmentsListEl = document.getElementById("assessmentsList");
+        const assessmentsEmptyEl = document.getElementById("assessmentsEmpty");
+        const closeAssessmentsModalBtn = document.getElementById("closeAssessmentsModalBtn");
+        let currentView = "list";
+        let currentCarouselIndex = 0;
+        let currentListIndex = -1;
+        let currentAssessmentName = "Assessment Rubric";
+
+        function getLevelTitle(level) {
+            return levelTitles[String(level)] || `Level ${level}`;
+        }
+
+        function getCriterionLevels(criterion) {
+            return Object.keys(criterion.levels)
+                .map((level) => Number(level))
+                .filter((level) => Number.isFinite(level))
+                .sort((a, b) => b - a);
+        }
+
+        function getCriterionWeightedScore(criterion, selectedLevel) {
+            const levels = getCriterionLevels(criterion);
+            if (!levels.length || !Number.isFinite(selectedLevel)) {
+                return null;
+            }
+
+            const maxLevel = levels[0];
+            const minLevel = levels[levels.length - 1];
+
+            if (maxLevel === minLevel) {
+                return criterion.weight;
+            }
+
+            const ratio = (selectedLevel - minLevel) / (maxLevel - minLevel);
+            const normalizedRatio = Math.max(0, Math.min(1, ratio));
+            return normalizedRatio * criterion.weight;
+        }
+
+        function fallbackAssessmentName(slug) {
+            return slug ? `Assessment ${slug}` : "Assessment Rubric";
+        }
+
+        function normalizeAssessmentName(value, fallbackSlug) {
+            const normalized = String(value || "").replace(/\s+/g, " ").trim();
+            return normalized || fallbackAssessmentName(fallbackSlug || currentAssessmentSlug);
+        }
+
+        function updatePermalinkUI() {
+            const permalink = `${window.location.pathname}?slug=${encodeURIComponent(currentAssessmentSlug)}`;
+            assessmentSlugLinkEl.href = permalink;
+            assessmentSlugLinkEl.title = `Assessment permalink (${currentAssessmentSlug})`;
+            reportSlugEl.textContent = currentAssessmentSlug;
+            footerSlugUrlEl.href = permalink;
+            footerSlugUrlEl.textContent = currentAssessmentName;
+            footerSlugUrlEl.title = permalink;
+        }
+
+        function setAssessmentName(nextName) {
+            currentAssessmentName = normalizeAssessmentName(nextName);
+            assessmentNameEl.textContent = currentAssessmentName;
+            updatePermalinkUI();
+        }
+
+        function formatTimestamp(value) {
+            const date = new Date(value);
+            if (Number.isNaN(date.getTime())) {
+                return "Unknown update time";
+            }
+            return date.toLocaleString();
+        }
+
+        function getStoredAssessments() {
+            const results = [];
+            for (let i = 0; i < localStorage.length; i += 1) {
+                const key = localStorage.key(i);
+                if (!key || !key.startsWith("thesis-assessment:")) {
+                    continue;
+                }
+
+                const slug = key.replace("thesis-assessment:", "");
+                let updatedAt = "";
+                try {
+                    const raw = localStorage.getItem(key);
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        updatedAt = parsed && typeof parsed.updatedAt === "string" ? parsed.updatedAt : "";
+                        const assessmentName = parsed && typeof parsed.assessmentName === "string" ? parsed.assessmentName : "";
+                        results.push({ slug, updatedAt, assessmentName });
+                        continue;
+                    }
+                } catch {
+                    updatedAt = "";
+                }
+
+                results.push({ slug, updatedAt, assessmentName: "" });
+            }
+
+            return results.sort((a, b) => {
+                const aTime = a.updatedAt ? Date.parse(a.updatedAt) : 0;
+                const bTime = b.updatedAt ? Date.parse(b.updatedAt) : 0;
+                return bTime - aTime;
+            });
+        }
+
+        function closeAssessmentsModal() {
+            assessmentsModalEl.hidden = true;
+        }
+
+        function openAssessmentsModal() {
+            const assessments = getStoredAssessments();
+            assessmentsListEl.innerHTML = "";
+
+            assessments.forEach((item) => {
+                const li = document.createElement("li");
+                li.className = "assessment-item";
+                const href = `${window.location.pathname}?slug=${encodeURIComponent(item.slug)}`;
+                const displayName = normalizeAssessmentName(item.assessmentName, item.slug);
+                li.innerHTML = `
+                    <div class="assessment-item-head">
+                        <a class="assessment-link" href="${href}" title="${escapeHtml(href)}">${escapeHtml(displayName)}${item.slug === currentAssessmentSlug ? " (current)" : ""}</a>
+                        <button class="icon-btn assessment-delete-btn" type="button" data-delete-slug="${escapeHtml(item.slug)}" aria-label="Delete assessment ${escapeHtml(displayName)}" title="Delete assessment">
+                            <span class="material-symbols-outlined" aria-hidden="true">delete</span>
+                        </button>
+                    </div>
+                    <p class="assessment-meta">Slug: ${escapeHtml(item.slug)} | Last updated: ${escapeHtml(formatTimestamp(item.updatedAt))}</p>
+                `;
+                assessmentsListEl.appendChild(li);
+            });
+
+            assessmentsEmptyEl.hidden = assessments.length > 0;
+            assessmentsModalEl.hidden = false;
+            closeAssessmentsModalBtn.focus();
+        }
+
+        function setSettingsStatus(message, tone) {
+            settingsStatusEl.textContent = message || "";
+            settingsStatusEl.className = "settings-status";
+            if (tone === "error") {
+                settingsStatusEl.classList.add("error");
+            }
+            if (tone === "success") {
+                settingsStatusEl.classList.add("success");
+            }
+        }
+
+        function syncSettingsEditors() {
+            rubricJsonInputEl.value = JSON.stringify({
+                levelTitles,
+                criteria: rubric
+            }, null, 2);
+            gradingJsonInputEl.value = JSON.stringify(gradingSchedule, null, 2);
+        }
+
+        function setSettingsOpen(isOpen) {
+            settingsPanel.hidden = !isOpen;
+            settingsBtn.setAttribute("aria-expanded", String(isOpen));
+            if (isOpen) {
+                syncSettingsEditors();
+                setSettingsStatus("", null);
+            }
+        }
+
+        function reconcileAssessmentState() {
+            const validIds = new Set(rubric.map((criterion) => criterion.id));
+
+            Object.keys(selections).forEach((criterionId) => {
+                if (!validIds.has(criterionId)) {
+                    delete selections[criterionId];
+                }
+            });
+
+            Object.keys(comments).forEach((criterionId) => {
+                if (!validIds.has(criterionId)) {
+                    delete comments[criterionId];
+                }
+            });
+        }
+
+        function applyAssessmentConfig(nextRubric, nextSchedule, nextLevelTitles) {
+            rubric = nextRubric;
+            gradingSchedule = nextSchedule;
+            levelTitles = nextLevelTitles || {};
+            currentCarouselIndex = 0;
+            currentListIndex = -1;
+            reconcileAssessmentState();
+            renderGradingSchedule();
+            renderCriteria();
+            setCriteriaView("list");
+            updateUI();
+        }
+
+        function renderCarouselDots(total, activeIndex) {
+            carouselDotsEl.innerHTML = "";
+            for (let i = 0; i < total; i += 1) {
+                const dot = document.createElement("span");
+                dot.className = `carousel-dot${i === activeIndex ? " active" : ""}`;
+                dot.setAttribute("aria-hidden", "true");
+                carouselDotsEl.appendChild(dot);
+            }
+        }
+
+        function getCriterionElements() {
+            return Array.from(rubricContainer.querySelectorAll(".criterion"));
+        }
+
+        function openListCriterion(index) {
+            const criteriaEls = getCriterionElements();
+            if (!criteriaEls.length) {
+                return;
+            }
+
+            currentListIndex = ((index % criteriaEls.length) + criteriaEls.length) % criteriaEls.length;
+            criteriaEls.forEach((criterionEl, criterionIndex) => {
+                criterionEl.open = criterionIndex === currentListIndex;
+            });
+            criteriaEls[currentListIndex].scrollIntoView({ block: "nearest", behavior: "smooth" });
+        }
+
+        function navigateList(delta) {
+            const criteriaEls = getCriterionElements();
+            if (!criteriaEls.length) {
+                return;
+            }
+
+            if (currentListIndex === -1) {
+                openListCriterion(delta > 0 ? 0 : criteriaEls.length - 1);
+                return;
+            }
+            openListCriterion(currentListIndex + delta);
+        }
+
+        function navigateCarousel(delta) {
+            if (!rubric.length) {
+                return;
+            }
+            currentCarouselIndex = (currentCarouselIndex + delta + rubric.length) % rubric.length;
+            applyCriteriaView();
+        }
+
+        function isTypingTarget(target) {
+            if (!target) {
+                return false;
+            }
+            return target.isContentEditable
+                || target.tagName === "INPUT"
+                || target.tagName === "TEXTAREA"
+                || target.tagName === "SELECT";
+        }
+
+        function sanitizeSlug(value) {
+            if (!value) return "";
+            const normalized = String(value)
+                .toLowerCase()
+                .replace(/[^a-z0-9]/g, "");
+            return normalized.length === 6 ? normalized : "";
+        }
+
+        function slugExists(slug) {
+            try {
+                return localStorage.getItem(`thesis-assessment:${slug}`) !== null;
+            } catch {
+                return false;
+            }
+        }
+
+        function generateSlug() {
+            const chars = "abcdefghijklmnopqrstuvwxyz0123456789";
+
+            for (let attempt = 0; attempt < 500; attempt += 1) {
+                let slug = "";
+                for (let i = 0; i < 6; i += 1) {
+                    slug += chars[Math.floor(Math.random() * chars.length)];
+                }
+                if (!slugExists(slug)) {
+                    return slug;
+                }
+            }
+
+            return Math.random().toString(36).slice(2, 8);
+        }
+
+        function initializeAssessmentSlug() {
+            const params = new URLSearchParams(window.location.search);
+            const existingSlug = sanitizeSlug(params.get("slug"));
+            const slug = existingSlug || generateSlug();
+
+            params.set("slug", slug);
+            const search = params.toString();
+            const newUrl = `${window.location.pathname}${search ? `?${search}` : ""}${window.location.hash}`;
+            window.history.replaceState({}, "", newUrl);
+
+            currentAssessmentSlug = slug;
+            currentAssessmentName = normalizeAssessmentName(assessmentNameEl.textContent, slug);
+            assessmentNameEl.textContent = currentAssessmentName;
+            updatePermalinkUI();
+        }
+
+        function escapeHtml(value) {
+            return String(value)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/\"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        }
+
+        function getAssessmentStorageKey() {
+            return `thesis-assessment:${currentAssessmentSlug}`;
+        }
+
+        function normalizeGradingSchedule(data) {
+            if (!Array.isArray(data)) {
+                throw new Error("grading schedule must be an array");
+            }
+
+            const isValid = data.every((item) => {
+                return item
+                    && typeof item.grade === "string"
+                    && Array.isArray(item.range)
+                    && item.range.length === 2
+                    && Number.isFinite(Number(item.range[0]))
+                    && Number.isFinite(Number(item.range[1]));
+            });
+
+            if (!isValid) {
+                throw new Error("grading schedule items must use { grade: string, range: [min, max] }");
+            }
+
+            return data.map((item) => ({
+                grade: item.grade,
+                range: [Number(item.range[0]), Number(item.range[1])]
+            }));
+        }
+
+        function isValidRubricCriteria(data) {
+            return Array.isArray(data) && data.every((criterion) => {
+                if (!criterion || typeof criterion !== "object") {
+                    return false;
+                }
+
+                const hasValidMeta = typeof criterion.id === "string"
+                    && typeof criterion.name === "string"
+                    && Number.isFinite(Number(criterion.weight));
+
+                if (!hasValidMeta || !criterion.levels || typeof criterion.levels !== "object") {
+                    return false;
+                }
+
+                const levelEntries = Object.entries(criterion.levels);
+                if (!levelEntries.length) {
+                    return false;
+                }
+
+                return levelEntries.every(([level, description]) => {
+                    return Number.isFinite(Number(level)) && typeof description === "string";
+                });
+            });
+        }
+
+        function normalizeLevelTitles(value) {
+            const source = value && typeof value === "object" ? value : {};
+            const normalized = {};
+
+            Object.entries(source).forEach(([key, label]) => {
+                if (!Number.isFinite(Number(key))) {
+                    return;
+                }
+                if (typeof label === "string" && label.trim()) {
+                    normalized[String(Number(key))] = label.trim();
+                }
+            });
+
+            return normalized;
+        }
+
+        function parseRubricDefinition(data) {
+            if (Array.isArray(data)) {
+                if (!isValidRubricCriteria(data)) {
+                    throw new Error("rubric criteria are invalid");
+                }
+                return {
+                    criteria: data,
+                    levelTitles: {}
+                };
+            }
+
+            if (!data || typeof data !== "object") {
+                throw new Error("rubric must be an array or an object with criteria and levelTitles");
+            }
+
+            const criteria = data.criteria;
+            if (!isValidRubricCriteria(criteria)) {
+                throw new Error("rubric criteria are invalid");
+            }
+
+            return {
+                criteria,
+                levelTitles: normalizeLevelTitles(data.levelTitles)
+            };
+        }
+
+        function readStoredAssessment() {
+            const raw = localStorage.getItem(getAssessmentStorageKey());
+            if (!raw) {
+                return null;
+            }
+
+            try {
+                return JSON.parse(raw);
+            } catch {
+                localStorage.removeItem(getAssessmentStorageKey());
+                return null;
+            }
+        }
+
+        async function loadRubricDefinition() {
+            const response = await fetch("rubric.json", { cache: "no-store" });
+            if (!response.ok) {
+                throw new Error(`Unable to load rubric.json (${response.status})`);
+            }
+
+            const data = await response.json();
+            const parsed = parseRubricDefinition(data);
+            rubric = parsed.criteria;
+            levelTitles = parsed.levelTitles;
+        }
+
+        async function loadGradingScheduleDefinition() {
+            const response = await fetch("grading-schedule.json", { cache: "no-store" });
+            if (!response.ok) {
+                throw new Error(`Unable to load grading-schedule.json (${response.status})`);
+            }
+
+            const data = await response.json();
+            gradingSchedule = normalizeGradingSchedule(data);
+        }
+
+        function renderGradingSchedule() {
+            gradingScheduleListEl.innerHTML = "";
+
+            gradingSchedule.forEach((item) => {
+                const row = document.createElement("li");
+                row.textContent = `${item.grade}: ${item.range[0]}-${item.range[1]}%`;
+                gradingScheduleListEl.appendChild(row);
+            });
+
+            const scheduleText = gradingSchedule
+                .map((item) => `${item.grade}: ${item.range[0]}-${item.range[1]}%`)
+                .join(", ");
+            letterTooltipTextEl.textContent = scheduleText
+                ? `Letter grade mapped from overall percentage. ${scheduleText}.`
+                : "Letter grade mapped from overall percentage.";
+        }
+
+        function loadAssessmentFromStorage(storedAssessment) {
+            if (!storedAssessment || typeof storedAssessment !== "object") {
+                return;
+            }
+
+            try {
+                const savedSelections = storedAssessment.selections || {};
+                const savedComments = storedAssessment.comments || {};
+                setAssessmentName(storedAssessment.assessmentName);
+
+                rubric.forEach((criterion) => {
+                    const savedLevel = Number(savedSelections[criterion.id]);
+                    const validLevels = new Set(getCriterionLevels(criterion));
+                    if (validLevels.has(savedLevel)) {
+                        selections[criterion.id] = savedLevel;
+                    }
+
+                    const savedComment = savedComments[criterion.id];
+                    if (typeof savedComment === "string") {
+                        comments[criterion.id] = savedComment;
+                    }
+                });
+
+                const savedAdjustment = Number(storedAssessment.adjustmentPoints);
+                if (Number.isFinite(savedAdjustment)) {
+                    adjustmentPointsEl.textContent = savedAdjustment.toFixed(1);
+                }
+            } catch {
+                localStorage.removeItem(getAssessmentStorageKey());
+            }
+        }
+
+        function persistAssessment() {
+            const payload = {
+                slug: currentAssessmentSlug,
+                assessmentName: currentAssessmentName,
+                updatedAt: new Date().toISOString(),
+                adjustmentPoints: parseAdjustmentPoints(),
+                rubric: {
+                    criteria: rubric,
+                    levelTitles
+                },
+                gradingSchedule,
+                selections,
+                comments
+            };
+            localStorage.setItem(getAssessmentStorageKey(), JSON.stringify(payload));
+        }
+
+        function toLetter(scoreOutOf100) {
+            for (const band of gradingSchedule) {
+                const min = band.range[0];
+                const max = band.range[1];
+                if (scoreOutOf100 >= min && scoreOutOf100 <= max) {
+                    return band.grade;
+                }
+            }
+            return "F";
+        }
+
+        function parseAdjustmentPoints() {
+            const raw = adjustmentPointsEl.textContent.replace(/,/g, ".").trim();
+            const parsed = Number(raw);
+            return Number.isFinite(parsed) ? parsed : 0;
+        }
+
+        function normalizeAdjustmentPointsDisplay() {
+            adjustmentPointsEl.textContent = parseAdjustmentPoints().toFixed(1);
+        }
+
+        function renderCriteria() {
+            rubricContainer.innerHTML = "";
+
+            rubric.forEach((criterion, index) => {
+                const details = document.createElement("details");
+                details.className = "criterion";
+                details.innerHTML = `
+                    <summary>
+                        <div class="criterion-head">
+                            <h2>${index + 1}. ${criterion.name}</h2>
+                            <span class="weight">Weight: ${criterion.weight}%</span>
+                        </div>
+                        <span class="criterion-toggle" aria-hidden="true"></span>
+                    </summary>
+                    <div class="options" role="radiogroup" aria-label="${criterion.name}">
+                        <div class="criterion-comment">
+                            <label for="comment-${criterion.id}">Comment</label>
+                            <textarea id="comment-${criterion.id}" class="comment-input" placeholder="Add assessor comment..."></textarea>
+                        </div>
+                    </div>
+                `;
+
+                const optionsEl = details.querySelector(".options");
+                const commentInputEl = details.querySelector(".comment-input");
+                commentInputEl.value = comments[criterion.id] || "";
+
+                const criterionLevels = getCriterionLevels(criterion);
+
+                criterionLevels.forEach((level) => {
+                    const label = document.createElement("label");
+                    label.className = "option";
+                    label.dataset.level = String(level);
+                    label.innerHTML = `
+                        <input type="radio" name="${criterion.id}" value="${level}">
+                        <span class="option-title">${getLevelTitle(level)}</span>
+                        <p>${criterion.levels[String(level)]}</p>
+                    `;
+
+                    label.addEventListener("click", () => {
+                        selections[criterion.id] = level;
+                        updateUI();
+                    });
+
+                    optionsEl.appendChild(label);
+                });
+
+                commentInputEl.addEventListener("input", (event) => {
+                    comments[criterion.id] = event.target.value;
+                    updateUI();
+                });
+
+                rubricContainer.appendChild(details);
+            });
+
+            applyCriteriaView();
+        }
+
+        function applyCriteriaView() {
+            const criteriaEls = getCriterionElements();
+
+            viewListBtn.classList.toggle("active", currentView === "list");
+            viewCarouselBtn.classList.toggle("active", currentView === "carousel");
+
+            if (currentView === "carousel") {
+                carouselNavEl.hidden = false;
+                carouselPrevChevronBtn.hidden = false;
+                carouselNextChevronBtn.hidden = false;
+                criteriaEls.forEach((criterionEl, index) => {
+                    const isCurrent = index === currentCarouselIndex;
+                    criterionEl.style.display = isCurrent ? "" : "none";
+                    criterionEl.open = isCurrent;
+                });
+                renderCarouselDots(criteriaEls.length, currentCarouselIndex);
+            } else {
+                carouselNavEl.hidden = true;
+                carouselPrevChevronBtn.hidden = true;
+                carouselNextChevronBtn.hidden = true;
+                currentListIndex = -1;
+                criteriaEls.forEach((criterionEl) => {
+                    criterionEl.style.display = "";
+                    criterionEl.open = false;
+                });
+            }
+        }
+
+        function setCriteriaView(view) {
+            currentView = view;
+            applyCriteriaView();
+        }
+
+        function updateSelectionsUI() {
+            rubric.forEach((criterion) => {
+                const selected = selections[criterion.id];
+                const options = document.querySelectorAll(`input[name="${criterion.id}"]`);
+
+                options.forEach((input) => {
+                    const level = Number(input.value);
+                    input.checked = selected === level;
+                    input.closest(".option").classList.toggle("selected", selected === level);
+                });
+            });
+        }
+
+        function updateSummaryAndReport() {
+            let weightedTotal = 0;
+            let completed = 0;
+
+            reportBody.innerHTML = "";
+
+            rubric.forEach((criterion) => {
+                const level = selections[criterion.id];
+
+                if (Number.isFinite(level)) {
+                    completed += 1;
+                    const weightedScore = getCriterionWeightedScore(criterion, level);
+                    if (Number.isFinite(weightedScore)) {
+                        weightedTotal += weightedScore;
+                    }
+                }
+
+                const row = document.createElement("article");
+                row.className = "report-item";
+                const weightedScore = getCriterionWeightedScore(criterion, level);
+                const weightedCell = Number.isFinite(weightedScore) ? weightedScore.toFixed(1) : "-";
+                const commentText = (comments[criterion.id] || "").trim();
+                const selectedLevelText = Number.isFinite(level) ? getLevelTitle(level) : "Not selected";
+                const selectedDescription = Number.isFinite(level)
+                    ? criterion.levels[String(level)]
+                    : "No description selected.";
+
+                row.innerHTML = `
+                    <h4>${escapeHtml(criterion.name)} <span class="report-item-label">(${criterion.weight}%)</span></h4>
+                    <p class="report-item-row"><span class="report-item-label">Comment</span>${commentText ? escapeHtml(commentText) : "No comment provided."}</p>
+                    <p class="report-item-row"><span class="report-item-label">Selected Level</span>${escapeHtml(selectedLevelText)}</p>
+                    <p class="report-item-row"><span class="report-item-label">Selected Description</span>${escapeHtml(selectedDescription)}</p>
+                    <p class="report-item-row"><span class="report-item-label">Weighted Score</span>${weightedCell}</p>
+                `;
+                reportBody.appendChild(row);
+            });
+
+            const adjustment = parseAdjustmentPoints();
+            const percent = Math.max(0, Math.min(100, weightedTotal + adjustment));
+            const letter = toLetter(percent);
+
+            weightedScoreEl.textContent = `${weightedTotal.toFixed(1)} / 100`;
+            percentScoreEl.textContent = `${percent.toFixed(1)}%`;
+            letterScoreEl.textContent = letter;
+
+            reportGeneratedEl.textContent = new Date().toLocaleString();
+            reportWeightedEl.textContent = `${weightedTotal.toFixed(1)} / 100`;
+            reportAdjustmentEl.textContent = adjustment >= 0 ? `+${adjustment.toFixed(1)}` : adjustment.toFixed(1);
+            reportOverallEl.textContent = `${percent.toFixed(1)}%`;
+            reportLetterEl.textContent = letter;
+
+            footerProgressEl.textContent = `${completed}/${rubric.length}`;
+            footerOverallEl.textContent = `${percent.toFixed(1)}%`;
+            footerLetterEl.textContent = letter;
+        }
+
+        function updateUI() {
+            updateSelectionsUI();
+            updateSummaryAndReport();
+            persistAssessment();
+        }
+
+        document.getElementById("resetBtn").addEventListener("click", () => {
+            rubric.forEach((criterion) => {
+                delete selections[criterion.id];
+                delete comments[criterion.id];
+                const commentInputEl = document.getElementById(`comment-${criterion.id}`);
+                if (commentInputEl) {
+                    commentInputEl.value = "";
+                }
+            });
+            updateUI();
+        });
+
+        document.getElementById("newBtn").addEventListener("click", () => {
+            const params = new URLSearchParams(window.location.search);
+            params.set("slug", generateSlug());
+            const search = params.toString();
+            const newUrl = `${window.location.pathname}${search ? `?${search}` : ""}${window.location.hash}`;
+            window.location.href = newUrl;
+        });
+
+        document.getElementById("printBtn").addEventListener("click", () => {
+            window.print();
+        });
+
+        viewListBtn.addEventListener("click", () => {
+            setCriteriaView("list");
+        });
+
+        viewCarouselBtn.addEventListener("click", () => {
+            setCriteriaView("carousel");
+        });
+
+        carouselPrevChevronBtn.addEventListener("click", () => {
+            navigateCarousel(-1);
+        });
+
+        carouselNextChevronBtn.addEventListener("click", () => {
+            navigateCarousel(1);
+        });
+
+        settingsBtn.addEventListener("click", () => {
+            const nextOpen = settingsPanel.hidden;
+            setSettingsOpen(nextOpen);
+        });
+
+        closeSettingsBtn.addEventListener("click", () => {
+            setSettingsOpen(false);
+        });
+
+        applySettingsBtn.addEventListener("click", () => {
+            try {
+                const rubricDefinition = JSON.parse(rubricJsonInputEl.value);
+                const parsedRubric = parseRubricDefinition(rubricDefinition);
+
+                const rawSchedule = JSON.parse(gradingJsonInputEl.value);
+                const nextSchedule = normalizeGradingSchedule(rawSchedule);
+
+                applyAssessmentConfig(parsedRubric.criteria, nextSchedule, parsedRubric.levelTitles);
+                syncSettingsEditors();
+                setSettingsStatus("Saved settings for this assessment.", "success");
+            } catch (error) {
+                const message = error && error.message ? error.message : "Failed to apply settings.";
+                setSettingsStatus(message, "error");
+            }
+        });
+
+        reloadDefaultsBtn.addEventListener("click", async () => {
+            setSettingsStatus("Loading current JSON files...", null);
+            reloadDefaultsBtn.disabled = true;
+            try {
+                await loadRubricDefinition();
+                await loadGradingScheduleDefinition();
+                applyAssessmentConfig(rubric, gradingSchedule, levelTitles);
+                syncSettingsEditors();
+                setSettingsStatus("Loaded rubric and grading schedule from JSON files for this assessment.", "success");
+            } catch (error) {
+                const message = error && error.message ? error.message : "Failed to load JSON files.";
+                setSettingsStatus(message, "error");
+            } finally {
+                reloadDefaultsBtn.disabled = false;
+            }
+        });
+
+        closeAssessmentsModalBtn.addEventListener("click", () => {
+            closeAssessmentsModal();
+        });
+
+        assessmentsModalEl.addEventListener("click", (event) => {
+            if (event.target === assessmentsModalEl) {
+                closeAssessmentsModal();
+            }
+        });
+
+        assessmentsListEl.addEventListener("click", (event) => {
+            const deleteButton = event.target.closest("[data-delete-slug]");
+            if (!deleteButton) {
+                return;
+            }
+
+            event.preventDefault();
+            const slug = deleteButton.getAttribute("data-delete-slug") || "";
+            if (!slug) {
+                return;
+            }
+
+            const confirmed = window.confirm(`Delete assessment ${slug}?`);
+            if (!confirmed) {
+                return;
+            }
+
+            localStorage.removeItem(`thesis-assessment:${slug}`);
+            openAssessmentsModal();
+        });
+
+        document.addEventListener("keydown", (event) => {
+            if (event.ctrlKey && !event.metaKey && !event.altKey && event.key.toLowerCase() === "l") {
+                event.preventDefault();
+                openAssessmentsModal();
+                return;
+            }
+
+            if (event.key === "Escape" && !assessmentsModalEl.hidden) {
+                event.preventDefault();
+                closeAssessmentsModal();
+                return;
+            }
+
+            if (event.altKey || event.ctrlKey || event.metaKey || isTypingTarget(event.target)) {
+                return;
+            }
+
+            if (currentView === "carousel") {
+                if (event.key === "ArrowLeft") {
+                    event.preventDefault();
+                    navigateCarousel(-1);
+                }
+                if (event.key === "ArrowRight") {
+                    event.preventDefault();
+                    navigateCarousel(1);
+                }
+                return;
+            }
+
+            if (currentView === "list") {
+                if (event.key === "ArrowDown") {
+                    event.preventDefault();
+                    navigateList(1);
+                }
+                if (event.key === "ArrowUp") {
+                    event.preventDefault();
+                    navigateList(-1);
+                }
+            }
+        });
+
+        adjustmentPointsEl.addEventListener("input", updateUI);
+        adjustmentPointsEl.addEventListener("blur", () => {
+            normalizeAdjustmentPointsDisplay();
+            updateUI();
+        });
+        adjustmentPointsEl.addEventListener("keydown", (event) => {
+            if (event.key === "Enter") {
+                event.preventDefault();
+                adjustmentPointsEl.blur();
+            }
+        });
+
+        assessmentNameEl.addEventListener("input", () => {
+            currentAssessmentName = normalizeAssessmentName(assessmentNameEl.textContent);
+            updatePermalinkUI();
+            persistAssessment();
+        });
+
+        assessmentNameEl.addEventListener("blur", () => {
+            setAssessmentName(assessmentNameEl.textContent);
+            persistAssessment();
+        });
+
+        assessmentNameEl.addEventListener("keydown", (event) => {
+            if (event.key === "Enter") {
+                event.preventDefault();
+                assessmentNameEl.blur();
+            }
+        });
+
+        async function initializeApp() {
+            initializeAssessmentSlug();
+            const storedAssessment = readStoredAssessment();
+
+            if (storedAssessment && storedAssessment.rubric) {
+                try {
+                    const parsedStoredRubric = parseRubricDefinition(storedAssessment.rubric);
+                    rubric = parsedStoredRubric.criteria;
+                    levelTitles = parsedStoredRubric.levelTitles;
+                } catch {
+                    await loadRubricDefinition();
+                }
+            } else {
+                await loadRubricDefinition();
+            }
+
+            if (storedAssessment) {
+                try {
+                    gradingSchedule = normalizeGradingSchedule(storedAssessment.gradingSchedule);
+                } catch {
+                    await loadGradingScheduleDefinition();
+                }
+            } else {
+                await loadGradingScheduleDefinition();
+            }
+
+            loadAssessmentFromStorage(storedAssessment);
+            renderGradingSchedule();
+            renderCriteria();
+            setCriteriaView("list");
+            normalizeAdjustmentPointsDisplay();
+            updateUI();
+            setSettingsOpen(false);
+        }
+
+        initializeApp().catch((error) => {
+            console.error("Failed to initialize assessment app", error);
+            alert("Failed to load rubric definition. Please refresh the page.");
+        });
+    </script>
+</body>
+
+</html>

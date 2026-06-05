@@ -1,0 +1,123 @@
+{
+  "levelTitles": {
+    "0": "Unacceptable (F)",
+    "1": "Needs Improvement (D/E)",
+    "2": "Satisfactory (C)",
+    "3": "Good (B)",
+    "4": "Excellent (A)"
+  },
+  "criteria": [
+    {
+      "id": "problem-definition",
+      "name": "Problem Definition and Research Question",
+      "weight": 10,
+      "levels": {
+        "0": "Problem is unacceptable or missing. Research questions are unclear, unfocused, or absent.",
+        "1": "Problem is poorly defined or missing. Research questions are unclear, unfocused, or absent.",
+        "2": "Problem and research questions are present but may be broad, unclear, or insufficiently justified.",
+        "3": "Problem and research questions are clear and relevant, with minor issues in scope or justification.",
+        "4": "Clearly identifies a significant problem or knowledge gap. Research questions/objectives are precise, justified, and researchable."
+      }
+    },
+    {
+      "id": "existing-knowledge",
+      "name": "Engagement with Existing Knowledge",
+      "weight": 15,
+      "levels": {
+        "0": "Engagement with existing knowledge is unacceptable or missing. Little evidence of understanding prior research.",
+        "1": "Limited, outdated, or inappropriate use of literature. Little evidence of understanding prior research.",
+        "2": "Reviews relevant literature but relies primarily on summary rather than critical analysis.",
+        "3": "Demonstrates good understanding of relevant literature and theory with some critical engagement.",
+        "4": "Demonstrates comprehensive understanding of relevant literature and theory. Critically evaluates sources and clearly positions the study within existing research."
+      }
+    },
+    {
+      "id": "methodological-rigor",
+      "name": "Methodological Rigor",
+      "weight": 15,
+      "levels": {
+        "1": "Method is inappropriate, poorly described, or lacks justification.",
+        "2": "Method is generally suitable but descriptions or justifications are incomplete.",
+        "3": "Method is appropriate and adequately described, though some decisions lack justification or detail.",
+        "4": "Method is appropriate, clearly justified, and described in sufficient detail for replication. Limitations are acknowledged and addressed."
+      }
+    },
+    {
+      "id": "execution-of-research",
+      "name": "Execution of Research",
+      "weight": 10,
+      "levels": {
+        "1": "Research execution is incomplete, inconsistent, or unreliable.",
+        "2": "Research is completed but contains notable gaps, inconsistencies, or procedural weaknesses.",
+        "3": "Research is conducted competently with only minor weaknesses.",
+        "4": "Research is conducted systematically and professionally. Data collection, implementation, experimentation, or analysis is carried out thoroughly."
+      }
+    },
+    {
+      "id": "presentation-results",
+      "name": "Presentation of Results",
+      "weight": 10,
+      "levels": {
+        "1": "Results are unclear, incomplete, inaccurate, or poorly organized.",
+        "2": "Results are presented but may lack clarity, completeness, or direct relevance.",
+        "3": "Results are clearly presented and mostly address the research questions.",
+        "4": "Results are clearly presented, accurate, and directly address the research questions. Tables, figures, and evidence are used effectively."
+      }
+    },
+    {
+      "id": "interpretation-discussion",
+      "name": "Interpretation and Discussion",
+      "weight": 20,
+      "levels": {
+        "1": "Discussion is superficial, unsupported, or absent.",
+        "2": "Discussion is present but largely descriptive or insufficiently connected to prior work.",
+        "3": "Provides sound interpretation and connects findings to relevant literature.",
+        "4": "Provides insightful interpretation of findings, relates them to theory and prior research, and critically examines implications and limitations."
+      }
+    },
+    {
+      "id": "contribution",
+      "name": "Contribution to Knowledge or Practice",
+      "weight": 5,
+      "levels": {
+        "1": "Contribution is absent, trivial, or unsupported.",
+        "2": "Contribution is present but limited, unclear, or only partially supported.",
+        "3": "Demonstrates a relevant contribution that is reasonably supported.",
+        "4": "Clearly demonstrates a meaningful contribution to the field, profession, or practice. Contribution is explicitly articulated and well-supported."
+      }
+    },
+    {
+      "id": "conclusions-future",
+      "name": "Conclusions and Future Work",
+      "weight": 5,
+      "levels": {
+        "1": "Conclusions are unsupported, unclear, or missing.",
+        "2": "Conclusions summarize findings but may overreach or provide limited future directions.",
+        "3": "Conclusions are supported by findings and include relevant future work.",
+        "4": "Conclusions are fully supported by findings. Limitations and future research directions are insightful and realistic."
+      }
+    },
+    {
+      "id": "academic-writing",
+      "name": "Academic Writing and Structure",
+      "weight": 5,
+      "levels": {
+        "1": "Writing significantly impairs understanding. Major structural or citation issues.",
+        "2": "Writing is understandable but contains organizational, clarity, or citation problems.",
+        "3": "Writing is generally clear and well-structured with only minor issues.",
+        "4": "Writing is clear, coherent, professional, and academically rigorous. Structure strongly supports the argument. Sources are cited correctly and consistently."
+      }
+    },
+    {
+      "id": "critical-thinking",
+      "name": "Critical Thinking and Reflection",
+      "weight": 5,
+      "levels": {
+        "1": "Little evidence of critical analysis or reflection.",
+        "2": "Demonstrates some critical thinking but relies heavily on description.",
+        "3": "Demonstrates good analytical thinking and reflection throughout the thesis.",
+        "4": "Demonstrates exceptional analytical thinking, evaluation of evidence, awareness of limitations, and consideration of alternative perspectives."
+      }
+    }
+  ]
+}
