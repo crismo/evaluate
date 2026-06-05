@@ -36,6 +36,7 @@
       "name": "Methodological Rigor",
       "weight": 15,
       "levels": {
+        "0": "Method is unacceptable, inappropriate, or missing. Descriptions are insufficient for replication. No justification or acknowledgment of limitations.",
         "1": "Method is inappropriate, poorly described, or lacks justification.",
         "2": "Method is generally suitable but descriptions or justifications are incomplete.",
         "3": "Method is appropriate and adequately described, though some decisions lack justification or detail.",
@@ -47,6 +48,7 @@
       "name": "Execution of Research",
       "weight": 10,
       "levels": {
+        "0": "Research execution is unacceptable, incomplete, or missing.",
         "1": "Research execution is incomplete, inconsistent, or unreliable.",
         "2": "Research is completed but contains notable gaps, inconsistencies, or procedural weaknesses.",
         "3": "Research is conducted competently with only minor weaknesses.",
@@ -58,6 +60,7 @@
       "name": "Presentation of Results",
       "weight": 10,
       "levels": {
+        "0": "Results are unacceptable, missing, or incomprehensible.",
         "1": "Results are unclear, incomplete, inaccurate, or poorly organized.",
         "2": "Results are presented but may lack clarity, completeness, or direct relevance.",
         "3": "Results are clearly presented and mostly address the research questions.",
@@ -69,6 +72,7 @@
       "name": "Interpretation and Discussion",
       "weight": 20,
       "levels": {
+        "0": "Interpretation and discussion are unacceptable, missing, or demonstrate a fundamental misunderstanding of the results.",
         "1": "Discussion is superficial, unsupported, or absent.",
         "2": "Discussion is present but largely descriptive or insufficiently connected to prior work.",
         "3": "Provides sound interpretation and connects findings to relevant literature.",
@@ -80,7 +84,8 @@
       "name": "Contribution to Knowledge or Practice",
       "weight": 5,
       "levels": {
-        "1": "Contribution is absent, trivial, or unsupported.",
+        "0": "Contribution is absent",
+        "1": "Contribution is trivial, or unsupported.",
         "2": "Contribution is present but limited, unclear, or only partially supported.",
         "3": "Demonstrates a relevant contribution that is reasonably supported.",
         "4": "Clearly demonstrates a meaningful contribution to the field, profession, or practice. Contribution is explicitly articulated and well-supported."
@@ -91,6 +96,7 @@
       "name": "Conclusions and Future Work",
       "weight": 5,
       "levels": {
+        "0": "Conclusions are unsupported, unclear, or missing.",
         "1": "Conclusions are unsupported, unclear, or missing.",
         "2": "Conclusions summarize findings but may overreach or provide limited future directions.",
         "3": "Conclusions are supported by findings and include relevant future work.",
@@ -102,6 +108,7 @@
       "name": "Academic Writing and Structure",
       "weight": 5,
       "levels": {
+        "0": "Writing is unacceptable.",
         "1": "Writing significantly impairs understanding. Major structural or citation issues.",
         "2": "Writing is understandable but contains organizational, clarity, or citation problems.",
         "3": "Writing is generally clear and well-structured with only minor issues.",
@@ -113,6 +120,7 @@
       "name": "Critical Thinking and Reflection",
       "weight": 5,
       "levels": {
+        "0": "Critical thinking and reflection are unacceptable, missing, or demonstrate a fundamental misunderstanding.",
         "1": "Little evidence of critical analysis or reflection.",
         "2": "Demonstrates some critical thinking but relies heavily on description.",
         "3": "Demonstrates good analytical thinking and reflection throughout the thesis.",
