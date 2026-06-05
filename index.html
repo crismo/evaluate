@@ -4,7 +4,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0f0f0f">
     <title>Thesis Rubric Evaluator</title>
+    <link rel="manifest" href="/manifest.json">
+    <link rel="apple-touch-icon" href="/icon.iconset/icon_256x256.png">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" />
     <style>
         :root {
@@ -663,6 +666,12 @@
             margin-bottom: 8px;
         }
 
+        .modal-head-actions {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
         .modal-title {
             margin: 0;
             font-size: 1rem;
@@ -963,9 +972,14 @@
         <section class="modal">
             <div class="modal-head">
                 <h3 id="assessmentsModalTitle" class="modal-title">Saved Assessments</h3>
-                <button id="closeAssessmentsModalBtn" class="icon-btn" type="button" aria-label="Close saved assessments" title="Close">
-                    <span class="material-symbols-outlined" aria-hidden="true">close</span>
-                </button>
+                <div class="modal-head-actions">
+                    <button id="downloadAllZipBtn" class="icon-btn" type="button" aria-label="Download all assessments as ZIP" title="Download all as ZIP">
+                        <span class="material-symbols-outlined" aria-hidden="true">download</span>
+                    </button>
+                    <button id="closeAssessmentsModalBtn" class="icon-btn" type="button" aria-label="Close saved assessments" title="Close">
+                        <span class="material-symbols-outlined" aria-hidden="true">close</span>
+                    </button>
+                </div>
             </div>
             <ul id="assessmentsList" class="assessment-list" aria-label="Assessments in local storage"></ul>
             <p id="assessmentsEmpty" class="assessment-empty" hidden>No saved assessments found.</p>
@@ -1020,6 +1034,7 @@
         const assessmentsListEl = document.getElementById("assessmentsList");
         const assessmentsEmptyEl = document.getElementById("assessmentsEmpty");
         const closeAssessmentsModalBtn = document.getElementById("closeAssessmentsModalBtn");
+        const downloadAllZipBtn = document.getElementById("downloadAllZipBtn");
         let currentView = "list";
         let currentCarouselIndex = 0;
         let currentListIndex = -1;
@@ -1792,6 +1807,31 @@
             closeAssessmentsModal();
         });
 
+        downloadAllZipBtn.addEventListener("click", async () => {
+            const assessments = getStoredAssessments();
+            if (assessments.length === 0) {
+                return;
+            }
+
+            const zip = new JSZip();
+            assessments.forEach((item) => {
+                const raw = localStorage.getItem(`thesis-assessment:${item.slug}`);
+                if (raw) {
+                    zip.file(`${item.slug}.json`, raw);
+                }
+            });
+
+            const blob = await zip.generateAsync({ type: "blob" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "assessments.zip";
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        });
+
         assessmentsModalEl.addEventListener("click", (event) => {
             if (event.target === assessmentsModalEl) {
                 closeAssessmentsModal();
@@ -1929,6 +1969,12 @@
             console.error("Failed to initialize assessment app", error);
             alert("Failed to load rubric definition. Please refresh the page.");
         });
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" integrity="sha512-XMVd28F1oH/O71fzwBnV7HucLxVwtxf26XV8P4wPk26EDxuGZ91N8bsOttmnomcCD3CS5ZMRL50H0GgOHvegtg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('/sw.js');
+        }
     </script>
 </body>
 
