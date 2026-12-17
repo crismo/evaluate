@@ -1,0 +1,17 @@
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { createApp } from "./app.js";
+import { RubricStore } from "./store.js";
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const PORT = Number(process.env.PORT) || 3000;
+const DATA_FILE = process.env.DATA_FILE || path.join(here, "..", "data", "rubrics.json");
+const STATIC_DIR = path.resolve(here, "..", ".."); // project root with index.html
+
+const store = new RubricStore(DATA_FILE);
+const app = createApp({ store, staticDir: STATIC_DIR });
+
+app.listen(PORT, () => {
+  console.log(`Evaluate server on http://localhost:${PORT}`);
+  console.log(`Rubrics stored in ${DATA_FILE}`);
+});

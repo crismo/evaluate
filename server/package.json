@@ -1,0 +1,17 @@
+{
+  "name": "evaluate-server",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Small backend that stores rubrics and serves them by slug",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "seed": "node scripts/seed.js"
+  },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "express": "^5.1.0"
+  }
+}

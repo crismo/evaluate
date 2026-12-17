@@ -995,6 +995,11 @@
         const selections = {};
         const comments = {};
         let currentAssessmentSlug = "";
+        // Rubric loaded from the backend (?rubric=<slug>). Empty means the bundled rubric.json.
+        let currentRubricSlug = "";
+        let serverRubricCache = null;
+        const RUBRIC_API_BASE = "/api/rubrics";
+        const RUBRIC_SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
         const rubricContainer = document.getElementById("rubricContainer");
         const reportBody = document.getElementById("reportBody");
@@ -1446,7 +1451,56 @@
             }
         }
 
+        function initializeRubricSlug(storedAssessment) {
+            const params = new URLSearchParams(window.location.search);
+            const fromUrl = String(params.get("rubric") || "").trim().toLowerCase();
+            const fromStorage = storedAssessment && typeof storedAssessment.rubricSlug === "string"
+                ? storedAssessment.rubricSlug
+                : "";
+            // A saved assessment keeps the rubric it was started with.
+            const slug = fromStorage || fromUrl;
+            currentRubricSlug = RUBRIC_SLUG_PATTERN.test(slug) ? slug : "";
+
+            if (currentRubricSlug) {
+                params.set("rubric", currentRubricSlug);
+            } else {
+                params.delete("rubric");
+            }
+            const search = params.toString();
+            const newUrl = `${window.location.pathname}${search ? `?${search}` : ""}${window.location.hash}`;
+            window.history.replaceState({}, "", newUrl);
+        }
+
+        async function fetchServerRubric() {
+            if (serverRubricCache && serverRubricCache.slug === currentRubricSlug) {
+                return serverRubricCache;
+            }
+            const url = `${RUBRIC_API_BASE}/${encodeURIComponent(currentRubricSlug)}`;
+            let response;
+            try {
+                response = await fetch(url, { cache: "no-store" });
+            } catch {
+                throw new Error(`Could not reach the rubric server to load "${currentRubricSlug}".`);
+            }
+            if (response.status === 404) {
+                throw new Error(`No rubric found with slug "${currentRubricSlug}".`);
+            }
+            if (!response.ok) {
+                throw new Error(`Unable to load rubric "${currentRubricSlug}" (${response.status})`);
+            }
+            serverRubricCache = await response.json();
+            return serverRubricCache;
+        }
+
         async function loadRubricDefinition() {
+            if (currentRubricSlug) {
+                const data = await fetchServerRubric();
+                const parsed = parseRubricDefinition({ criteria: data.criteria, levelTitles: data.levelTitles });
+                rubric = parsed.criteria;
+                levelTitles = parsed.levelTitles;
+                return;
+            }
+
             const response = await fetch("rubric.json", { cache: "no-store" });
             if (!response.ok) {
                 throw new Error(`Unable to load rubric.json (${response.status})`);
@@ -1459,6 +1513,15 @@
         }
 
         async function loadGradingScheduleDefinition() {
+            if (currentRubricSlug) {
+                const data = await fetchServerRubric();
+                // Rubrics without their own schedule fall back to grading-schedule.json.
+                if (Array.isArray(data.gradingSchedule) && data.gradingSchedule.length) {
+                    gradingSchedule = normalizeGradingSchedule(data.gradingSchedule);
+                    return;
+                }
+            }
+
             const response = await fetch("grading-schedule.json", { cache: "no-store" });
             if (!response.ok) {
                 throw new Error(`Unable to load grading-schedule.json (${response.status})`);
@@ -1520,6 +1583,7 @@
         function persistAssessment() {
             const payload = {
                 slug: currentAssessmentSlug,
+                rubricSlug: currentRubricSlug,
                 assessmentName: currentAssessmentName,
                 updatedAt: new Date().toISOString(),
                 adjustmentPoints: parseAdjustmentPoints(),
@@ -1789,6 +1853,7 @@
         reloadDefaultsBtn.addEventListener("click", async () => {
             setSettingsStatus("Loading current JSON files...", null);
             reloadDefaultsBtn.disabled = true;
+            serverRubricCache = null;
             try {
                 await loadRubricDefinition();
                 await loadGradingScheduleDefinition();
@@ -1933,6 +1998,7 @@
         async function initializeApp() {
             initializeAssessmentSlug();
             const storedAssessment = readStoredAssessment();
+            initializeRubricSlug(storedAssessment);
 
             if (storedAssessment && storedAssessment.rubric) {
                 try {
@@ -1967,7 +2033,8 @@
 
         initializeApp().catch((error) => {
             console.error("Failed to initialize assessment app", error);
-            alert("Failed to load rubric definition. Please refresh the page.");
+            const detail = error && error.message ? `\n\n${error.message}` : "";
+            alert(`Failed to load rubric definition. Please refresh the page.${detail}`);
         });
     </script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" integrity="sha512-XMVd28F1oH/O71fzwBnV7HucLxVwtxf26XV8P4wPk26EDxuGZ91N8bsOttmnomcCD3CS5ZMRL50H0GgOHvegtg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
