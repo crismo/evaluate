@@ -7,13 +7,21 @@ I am using this project as a experiment for doing AI suported development.
 
 ## Server
 
-Small Express backend that stores rubrics and serves them by slug.
+Small Node backend that stores rubrics and serves them by slug.
 Rubrics are kept in `data/rubrics.json` (git-ignored). The frontend lives in `public/`.
 
 ```sh
-npm install
 npm run seed     # import public/rubric.json + public/grading-schedule.json as slug "default"
 npm start        # http://localhost:3000 (PORT env var to change)
+```
+
+The server uses Node's built-in `http` module (Node 20 or newer) and has no dependencies, so there is no `npm install` step.
+
+To run it with pm2:
+
+```sh
+pm2 start ecosystem.config.cjs   # Node with --max-old-space-size=32
+pm2 save
 ```
 
 The server also serves the frontend from `public/`, so http://localhost:3000/ opens the app.

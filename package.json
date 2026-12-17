@@ -1,17 +1,14 @@
 {
   "name": "evaluate",
-  "version": "0.1.0",
+  "version": "0.3.0",
   "private": true,
   "description": "Rubric evaluation tool with a small backend that serves rubrics by slug",
   "type": "module",
   "main": "src/index.js",
   "scripts": {
-    "start": "node src/index.js",
+    "start": "node --max-old-space-size=32 src/index.js",
     "dev": "node --watch src/index.js",
     "seed": "node scripts/seed.js"
   },
-  "engines": { "node": ">=20" },
-  "dependencies": {
-    "express": "^5.1.0"
-  }
+  "engines": { "node": ">=20" }
 }
