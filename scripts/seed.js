@@ -1,4 +1,4 @@
-// Import the existing rubric.json + grading-schedule.json as the "default" rubric.
+// Import public/rubric.json + public/grading-schedule.json as the "default" rubric.
 // Usage: npm run seed [-- <slug> "<title>"]
 import { readFile } from "node:fs/promises";
 import path from "node:path";
@@ -7,12 +7,12 @@ import { RubricStore } from "../src/store.js";
 import { parseRubric } from "../src/validate.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const root = path.resolve(here, "..", "..");
+const publicDir = path.resolve(here, "..", "public");
 const DATA_FILE = process.env.DATA_FILE || path.join(here, "..", "data", "rubrics.json");
 
 const [slug = "default", title = "Default rubric"] = process.argv.slice(2);
-const rubric = JSON.parse(await readFile(path.join(root, "rubric.json"), "utf8"));
-const gradingSchedule = JSON.parse(await readFile(path.join(root, "grading-schedule.json"), "utf8"));
+const rubric = JSON.parse(await readFile(path.join(publicDir, "rubric.json"), "utf8"));
+const gradingSchedule = JSON.parse(await readFile(path.join(publicDir, "grading-schedule.json"), "utf8"));
 
 const { value, errors } = parseRubric({ slug, title, ...rubric, gradingSchedule });
 if (errors.length) {

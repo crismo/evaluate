@@ -6,7 +6,7 @@ import { RubricStore } from "./store.js";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT) || 3000;
 const DATA_FILE = process.env.DATA_FILE || path.join(here, "..", "data", "rubrics.json");
-const STATIC_DIR = path.resolve(here, "..", ".."); // project root with index.html
+const STATIC_DIR = path.resolve(here, "..", "public"); // the frontend (index.html etc.)
 
 const store = new RubricStore(DATA_FILE);
 const app = createApp({ store, staticDir: STATIC_DIR });

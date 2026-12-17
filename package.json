@@ -1,8 +1,8 @@
 {
-  "name": "evaluate-server",
+  "name": "evaluate",
   "version": "0.1.0",
   "private": true,
-  "description": "Small backend that stores rubrics and serves them by slug",
+  "description": "Rubric evaluation tool with a small backend that serves rubrics by slug",
   "type": "module",
   "main": "src/index.js",
   "scripts": {

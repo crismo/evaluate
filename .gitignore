@@ -26,3 +26,6 @@ yarn.lock
 # Build
 dist/
 build/
+
+# Rubric server data
+data/
