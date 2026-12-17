@@ -17,7 +17,7 @@ function isNumeric(value) {
   return Number.isFinite(Number(value));
 }
 
-function validateCriteria(criteria, errors) {
+export function validateCriteria(criteria, errors) {
   if (!Array.isArray(criteria) || criteria.length === 0) {
     errors.push("criteria must be a non-empty array");
     return;
@@ -42,7 +42,7 @@ function validateCriteria(criteria, errors) {
   });
 }
 
-function validateLevelTitles(levelTitles, errors) {
+export function validateLevelTitles(levelTitles, errors) {
   if (levelTitles === undefined) return;
   if (!levelTitles || typeof levelTitles !== "object" || Array.isArray(levelTitles)) {
     errors.push("levelTitles must be an object of level -> title");
@@ -54,7 +54,7 @@ function validateLevelTitles(levelTitles, errors) {
   }
 }
 
-function validateGradingSchedule(schedule, errors) {
+export function validateGradingSchedule(schedule, errors) {
   if (schedule === undefined) return;
   if (!Array.isArray(schedule)) {
     errors.push("gradingSchedule must be an array");
@@ -98,6 +98,47 @@ export function parseRubric(body, { slug: slugFromPath } = {}) {
     levelTitles: body.levelTitles ?? {},
     criteria: body.criteria,
     gradingSchedule: body.gradingSchedule ?? [],
+  };
+  return { value, errors };
+}
+
+/**
+ * Validate and normalize an assessment's configuration: the rubric and grading
+ * schedule edited in the app's settings panel, plus the assessment name.
+ * Scores and comments are not part of it and stay in the browser.
+ */
+export function parseAssessmentConfig(body, { slug }) {
+  const errors = [];
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return { value: null, errors: ["body must be a JSON object"] };
+  }
+  if (!SLUG_PATTERN.test(slug)) errors.push("assessment slug is invalid");
+
+  const rubric = body.rubric;
+  if (!rubric || typeof rubric !== "object" || Array.isArray(rubric)) {
+    errors.push("rubric must be an object with criteria and levelTitles");
+  } else {
+    validateCriteria(rubric.criteria, errors);
+    validateLevelTitles(rubric.levelTitles, errors);
+  }
+  if (body.gradingSchedule === undefined) errors.push("gradingSchedule is required");
+  validateGradingSchedule(body.gradingSchedule, errors);
+
+  const assessmentName = body.assessmentName ?? "";
+  if (typeof assessmentName !== "string" || assessmentName.length > 200) {
+    errors.push("assessmentName must be a string of at most 200 characters");
+  }
+  const rubricSlug = body.rubricSlug ?? "";
+  if (typeof rubricSlug !== "string" || (rubricSlug && !SLUG_PATTERN.test(rubricSlug))) {
+    errors.push("rubricSlug must be empty or a valid slug");
+  }
+
+  const value = {
+    slug,
+    assessmentName,
+    rubricSlug,
+    rubric: { criteria: rubric?.criteria, levelTitles: rubric?.levelTitles ?? {} },
+    gradingSchedule: body.gradingSchedule,
   };
   return { value, errors };
 }

@@ -3,7 +3,7 @@ import http from "node:http";
 import path from "node:path";
 import { createReadStream } from "node:fs";
 import { stat } from "node:fs/promises";
-import { parseRubric } from "./validate.js";
+import { parseAssessmentConfig, parseRubric } from "./validate.js";
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
@@ -84,7 +84,28 @@ function summary({ slug, title, description, criteria, createdAt, updatedAt }) {
   return { slug, title, description, criteriaCount: criteria.length, createdAt, updatedAt };
 }
 
-async function handleApi(req, res, pathname, store) {
+async function handleAssessmentApi(req, res, slug, assessments) {
+  if (req.method === "GET") {
+    const config = await assessments.get(slug);
+    if (!config) return sendJson(res, 404, { error: `No saved settings for assessment "${slug}"` });
+    return sendJson(res, 200, config);
+  }
+  // Create or replace the assessment's settings (rubric, grading schedule, name).
+  if (req.method === "PUT") {
+    const { value, errors } = parseAssessmentConfig(await readJson(req), { slug });
+    if (errors.length) return sendJson(res, 400, { errors });
+    const { record, created } = await assessments.save(value);
+    return sendJson(res, created ? 201 : 200, record);
+  }
+  if (req.method === "DELETE") {
+    const removed = await assessments.remove(slug);
+    if (!removed) return sendJson(res, 404, { error: `No saved settings for assessment "${slug}"` });
+    return sendEmpty(res, 204);
+  }
+  return sendJson(res, 404, { error: "Not found" });
+}
+
+async function handleApi(req, res, pathname, store, assessments) {
   if (req.method === "OPTIONS") return sendEmpty(res, 204);
 
   if (pathname === "/api/health" && req.method === "GET") {
@@ -105,6 +126,17 @@ async function handleApi(req, res, pathname, store) {
       const { record } = await store.save(value);
       return sendJson(res, 201, record, { Location: `/api/rubrics/${record.slug}` });
     }
+  }
+
+  const assessmentMatch = pathname.match(/^\/api\/assessments\/([^/]+)$/);
+  if (assessmentMatch && assessments) {
+    let slug;
+    try {
+      slug = decodeURIComponent(assessmentMatch[1]);
+    } catch {
+      return sendJson(res, 400, { error: "Invalid slug" });
+    }
+    return handleAssessmentApi(req, res, slug, assessments);
   }
 
   const match = pathname.match(/^\/api\/rubrics\/([^/]+)$/);
@@ -171,7 +203,7 @@ async function serveStatic(req, res, pathname, publicRoot) {
   return true;
 }
 
-export function createServer({ store, staticDir }) {
+export function createServer({ store, assessments, staticDir }) {
   const publicRoot = staticDir ? path.resolve(staticDir) : null;
 
   return http.createServer(async (req, res) => {
@@ -179,7 +211,7 @@ export function createServer({ store, staticDir }) {
       const { pathname } = new URL(req.url, "http://localhost");
 
       if (pathname === "/api" || pathname.startsWith("/api/")) {
-        return await handleApi(req, res, pathname, store);
+        return await handleApi(req, res, pathname, store, assessments);
       }
 
       if (publicRoot && (req.method === "GET" || req.method === "HEAD")) {

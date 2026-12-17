@@ -1596,6 +1596,75 @@
                 comments
             };
             localStorage.setItem(getAssessmentStorageKey(), JSON.stringify(payload));
+            scheduleAssessmentConfigSync();
+        }
+
+        // The assessment's settings (rubric JSON, grading schedule JSON, name) are also saved on
+        // the server under the assessment slug, so they follow the slug to other browsers and devices.
+        // Scores and comments stay in this browser only.
+        const ASSESSMENT_API_BASE = "/api/assessments";
+        let configSyncReady = false;
+        let lastSyncedConfigJson = null;
+        let configSyncTimer = null;
+
+        function getAssessmentConfigUrl() {
+            return `${ASSESSMENT_API_BASE}/${encodeURIComponent(currentAssessmentSlug)}`;
+        }
+
+        function getAssessmentConfigJson() {
+            return JSON.stringify({
+                assessmentName: currentAssessmentName,
+                rubricSlug: currentRubricSlug,
+                rubric: {
+                    criteria: rubric,
+                    levelTitles
+                },
+                gradingSchedule
+            });
+        }
+
+        async function fetchServerAssessmentConfig() {
+            try {
+                const response = await fetch(getAssessmentConfigUrl(), { cache: "no-store" });
+                if (!response.ok) {
+                    return null;
+                }
+                return await response.json();
+            } catch {
+                return null;
+            }
+        }
+
+        async function saveAssessmentConfigToServer() {
+            clearTimeout(configSyncTimer);
+            configSyncTimer = null;
+            const body = getAssessmentConfigJson();
+            if (body === lastSyncedConfigJson) {
+                return true;
+            }
+            try {
+                const response = await fetch(getAssessmentConfigUrl(), {
+                    method: "PUT",
+                    headers: { "Content-Type": "application/json" },
+                    body
+                });
+                if (!response.ok) {
+                    throw new Error(`Server answered ${response.status}`);
+                }
+                lastSyncedConfigJson = body;
+                return true;
+            } catch (error) {
+                console.warn("Could not save assessment settings to the server", error);
+                return false;
+            }
+        }
+
+        function scheduleAssessmentConfigSync() {
+            if (!configSyncReady || getAssessmentConfigJson() === lastSyncedConfigJson) {
+                return;
+            }
+            clearTimeout(configSyncTimer);
+            configSyncTimer = setTimeout(saveAssessmentConfigToServer, 800);
         }
 
         function toLetter(scoreOutOf100) {
@@ -1833,7 +1902,7 @@
             setSettingsOpen(false);
         });
 
-        applySettingsBtn.addEventListener("click", () => {
+        applySettingsBtn.addEventListener("click", async () => {
             try {
                 const rubricDefinition = JSON.parse(rubricJsonInputEl.value);
                 const parsedRubric = parseRubricDefinition(rubricDefinition);
@@ -1843,7 +1912,13 @@
 
                 applyAssessmentConfig(parsedRubric.criteria, nextSchedule, parsedRubric.levelTitles);
                 syncSettingsEditors();
-                setSettingsStatus("Saved settings for this assessment.", "success");
+                const synced = await saveAssessmentConfigToServer();
+                setSettingsStatus(
+                    synced
+                        ? "Saved settings for this assessment."
+                        : "Saved settings in this browser, but could not reach the server. Other devices won't see them yet.",
+                    synced ? "success" : "error"
+                );
             } catch (error) {
                 const message = error && error.message ? error.message : "Failed to apply settings.";
                 setSettingsStatus(message, "error");
@@ -1859,6 +1934,7 @@
                 await loadGradingScheduleDefinition();
                 applyAssessmentConfig(rubric, gradingSchedule, levelTitles);
                 syncSettingsEditors();
+                await saveAssessmentConfigToServer();
                 setSettingsStatus("Loaded rubric and grading schedule from JSON files for this assessment.", "success");
             } catch (error) {
                 const message = error && error.message ? error.message : "Failed to load JSON files.";
@@ -1921,6 +1997,7 @@
             }
 
             localStorage.removeItem(`thesis-assessment:${slug}`);
+            fetch(`${ASSESSMENT_API_BASE}/${encodeURIComponent(slug)}`, { method: "DELETE" }).catch(() => {});
             openAssessmentsModal();
         });
 
@@ -1997,7 +2074,18 @@
 
         async function initializeApp() {
             initializeAssessmentSlug();
-            const storedAssessment = readStoredAssessment();
+            const localAssessment = readStoredAssessment();
+            const serverConfig = await fetchServerAssessmentConfig();
+            // Settings saved on the server win; scores and comments come from this browser.
+            const storedAssessment = serverConfig
+                ? {
+                    ...(localAssessment || {}),
+                    rubric: serverConfig.rubric,
+                    gradingSchedule: serverConfig.gradingSchedule,
+                    rubricSlug: serverConfig.rubricSlug || "",
+                    assessmentName: serverConfig.assessmentName || (localAssessment && localAssessment.assessmentName)
+                }
+                : localAssessment;
             initializeRubricSlug(storedAssessment);
 
             if (storedAssessment && storedAssessment.rubric) {
@@ -2029,6 +2117,15 @@
             normalizeAdjustmentPointsDisplay();
             updateUI();
             setSettingsOpen(false);
+
+            // Don't create a server record just for opening a page. Upload when the server has
+            // nothing yet but this browser already has settings for the assessment (older assessments).
+            const hasLocalSettings = Boolean(localAssessment && localAssessment.rubric);
+            lastSyncedConfigJson = serverConfig || !hasLocalSettings ? getAssessmentConfigJson() : null;
+            configSyncReady = true;
+            if (lastSyncedConfigJson === null) {
+                saveAssessmentConfigToServer();
+            }
         }
 
         initializeApp().catch((error) => {

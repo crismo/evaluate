@@ -3,7 +3,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { RubricStore } from "../src/store.js";
+import { SlugStore } from "../src/store.js";
 import { parseRubric } from "../src/validate.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -19,5 +19,5 @@ if (errors.length) {
   console.error("rubric.json is not valid:\n - " + errors.join("\n - "));
   process.exit(1);
 }
-const { created } = await new RubricStore(DATA_FILE).save(value);
+const { created } = await new SlugStore(DATA_FILE).save(value);
 console.log(`${created ? "Created" : "Updated"} rubric "${slug}" in ${DATA_FILE}`);
